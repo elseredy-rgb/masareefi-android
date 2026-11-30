@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مصاريفي - إدارة المصاريف بالصوت</title>
+    
+    <!-- خطوط عربية واضحة وعصرية (Cairo & Tajawal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة Lucide Icons للأيقونات العصرية الناعمة -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        terracotta: {
+                            DEFAULT: '#C0562B',
+                            light: '#D97248',
+                            dark: '#9E431E',
+                            soft: '#F7EAE4',
+                        },
+                        cream: {
+                            bg: '#F7F5F2',
+                            card: '#FFFFFF',
+                            subtle: '#EFECE7',
+                        },
+                        mint: {
+                            bg: '#E6F2ED',
+                            text: '#1E6B52',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تخصيصات التصميم الدافئ والحركات الانسيابية */
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #F7F5F2;
+            color: #1A1918;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        .dark body {
+            background-color: #141312;
+            color: #F5F3EF;
+        }
+
+        /* تدرج الخلفية العلوي الناعم المطابق للصور */
+        .warm-top-glow {
+            background: radial-gradient(circle at 50% -10%, rgba(192, 86, 43, 0.14) 0%, rgba(247, 245, 242, 0) 65%);
+        }
+        .dark .warm-top-glow {
+            background: radial-gradient(circle at 50% -10%, rgba(192, 86, 43, 0.22) 0%, rgba(20, 19, 18, 0) 65%);
+        }
+
+        /* إخفاء شريط التمرير مع السماح بالتمرير */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تأثير نبض الميكروفون المتوهج */
+        @keyframes micPulse {
+            0%, 100% { transform: scale(1); opacity: 0.25; }
+            50% { transform: scale(1.16); opacity: 0.45; }
+        }
+        @keyframes micPulseOuter {
+            0%, 100% { transform: scale(1); opacity: 0.12; }
+            50% { transform: scale(1.28); opacity: 0.28; }
+        }
+        .mic-ring-inner {
+            animation: micPulse 2.4s infinite ease-in-out;
+        }
+        .mic-ring-outer {
+            animation: micPulseOuter 2.4s infinite ease-in-out 0.3s;
+        }
+
+        /* موجات الصوت أثناء التسجيل */
+        @keyframes waveBounce {
+            0%, 100% { height: 6px; opacity: 0.45; }
+            50% { height: 22px; opacity: 1; }
+        }
+        .sound-dot {
+            width: 5px;
+            height: 6px;
+            border-radius: 999px;
+            background-color: #C0562B;
+            transition: height 0.1s ease;
+        }
+        .recording-active .sound-dot {
+            animation: waveBounce 0.9s infinite ease-in-out;
+        }
+
+        /* مؤشر الكتابة الوامض في الإدخال اليدوي */
+        @keyframes blinkCursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .amount-cursor {
+            animation: blinkCursor 1s infinite;
+        }
+
+        /* انتقالات الشاشات */
+        .screen-enter {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ظل الشريط السفلي العائم */
+        .floating-nav-shadow {
+            box-shadow: 0 10px 35px -5px rgba(26, 25, 24, 0.09), 0 4px 12px -2px rgba(26, 25, 24, 0.04);
+        }
+        .dark .floating-nav-shadow {
+            box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+
+    <meta name="theme-color" content="#C0562B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+      }
+    </script>
+</head>
+<body class="min-h-screen flex justify-center bg-[#EAE6DF] dark:bg-[#0D0C0B]">
+
+    <!-- حاوية التطبيق الرئيسية بتصميم متجاوب يحاكي الهاتف بأناقة على الشاشات الكبيرة -->
+    <div id="app-shell" class="w-full max-w-[440px] min-h-screen bg-[#F7F5F2] dark:bg-[#141312] relative flex flex-col shadow-2xl overflow-hidden transition-colors duration-300">
+        
+        <!-- توهج علوي دافئ -->
+        <div class="warm-top-glow absolute inset-x-0 top-0 h-80 pointer-events-none z-0"></div>
+
+        <!-- إشعار ذكي عائم (Toast / التعليقات المصرية الطريفة) -->
+        <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[400px] pointer-events-none opacity-0 transition-all duration-300 -translate-y-4">
+            <div class="bg-[#1A1918] dark:bg-[#2A2826] text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-white/10">
+                <div id="toast-icon" class="w-8 h-8 rounded-full bg-[#C0562B] flex items-center justify-center shrink-0 text-sm">🔥</div>
+                <div class="flex-1 text-right">
+                    <p id="toast-title" class="text-xs font-bold text-[#F3A683]">تعليق سريع</p>
+                    <p id="toast-msg" class="text-sm font-medium leading-snug"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 1. الشاشة الرئيسية (HOME) ==================== -->
+        <main id="screen-home" class="relative z-10 flex-1 flex flex-col px-5 pt-5 pb-32 overflow-y-auto no-scrollbar">
+            
+            <!-- الشريط العلوي -->
+            <header class="flex items-center justify-between mb-6">
+                <!-- زر الحساب والقائمة المنسدلة (يمين في RTL) -->
+                <div class="relative">
+                    <button onclick="toggleAccountMenu()" class="flex items-center gap-2 bg-white dark:bg-[#1F1E1C] px-4 py-2.5 rounded-full shadow-sm border border-black/[0.04] dark:border-white/[0.06] active:scale-95 transition">
+                        <i data-lucide="user" class="w-4 h-4 text-[#1A1918] dark:text-gray-200"></i>
+                        <span id="current-account-label" class="font-bold text-sm">حسابي</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                    </button>
+                    <!-- قائمة الحسابات المنسدلة -->
+                    <div id="account-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-[#242220] rounded-2xl shadow-xl border border-black/5 dark:border-white/10 p-1.5 z-40">
+                        <button onclick="selectAccount('حسابي')" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold bg-[#F7EAE4] dark:bg-[#C0562B]/20 text-[#C0562B] flex items-center justify-between">
+                            <span>حسابي الشخصي</span>
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openSubModal('accounts')" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 flex items-center gap-2 mt-1">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>إدارة الحسابات</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أيقونتي إخفاء الأرقام والإعدادات (يسار في RTL) -->
+                <div class="flex items-center gap-2.5">
+                    <button onclick="togglePrivacyMode()" id="btn-privacy" title="إخفاء أو إظهار الأرقام" class="w-10 h-10 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm border border-black/[0.04] dark:border-white/[0.06] active:scale-90 transition">
+                        <i id="privacy-icon" data-lucide="eye" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </button>
+                    <button onclick="navigateTo('settings')" title="الإعدادات" class="w-10 h-10 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm border border-black/[0.04] dark:border-white/[0.06] active:scale-90 transition">
+                        <i data-lucide="settings" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- قسم الرصيد المتبقي الكبير -->
+            <section class="text-center mt-1 mb-6">
+                <p class="text-gray-500 dark:text-gray-400 text-sm font-medium mb-1">فاضل تصرفه</p>
+                
+                <div class="flex items-baseline justify-center gap-2 my-1" dir="rtl">
+                    <span id="home-remaining-amount" class="text-[46px] leading-none font-black tracking-tight text-[#1A1918] dark:text-white">١٣,٠٠٠</span>
+                    <span id="home-currency-label" class="text-xl font-bold text-gray-500 dark:text-gray-400">ج.م</span>
+                </div>
+
+                <!-- شريط التقدم الأفقي -->
+                <div class="w-4/5 mx-auto h-2 bg-gray-200/80 dark:bg-white/10 rounded-full overflow-hidden mt-4 mb-2.5">
+                    <div id="home-progress-bar" class="h-full bg-[#1E6B52] rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- النص التوضيحي تحت الشريط -->
+                <p id="home-spent-subtitle" class="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <span class="text-[#1E6B52] dark:text-emerald-400 font-bold">لسه ما صرفتش حاجة</span> من ١٣,٠٠٠
+                </p>
+
+                <!-- كبسولتين (Badges): الميزانية اليومية + الأيام المتبقية -->
+                <div class="flex items-center justify-center gap-2.5 mt-4">
+                    <div class="bg-[#E6F2ED] dark:bg-emerald-950/60 text-[#1E6B52] dark:text-emerald-300 px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+                        <span id="home-daily-allowance">٣,٢٥٠</span> في اليوم
+                    </div>
+                    <div class="bg-[#EBE8E2] dark:bg-white/10 text-gray-600 dark:text-gray-300 px-3.5 py-1.5 rounded-full text-xs font-bold">
+                        فاضل <span id="home-days-left">٤</span> أيام
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4 أزرار دائرية سريعة -->
+            <section class="grid grid-cols-4 gap-3 my-4 px-1">
+                <button onclick="openManualEntry('expense')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-14 h-14 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center group-active:scale-90 transition">
+                        <i data-lucide="pencil" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </div>
+                    <span class="text-xs font-bold text-[#1A1918] dark:text-gray-200">اكتبها</span>
+                </button>
+
+                <button onclick="openSubModal('analysis')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-14 h-14 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center group-active:scale-90 transition">
+                        <i data-lucide="trending-up" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </div>
+                    <span class="text-xs font-bold text-[#1A1918] dark:text-gray-200">تحليل</span>
+                </button>
+
+                <button onclick="openSubModal('recurring')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-14 h-14 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center group-active:scale-90 transition">
+                        <i data-lucide="repeat" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </div>
+                    <span class="text-xs font-bold text-[#1A1918] dark:text-gray-200">متكرر</span>
+                </button>
+
+                <button onclick="openSubModal('goals')" class="flex flex-col items-center gap-2 group">
+                    <div class="w-14 h-14 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm border border-black/[0.04] dark:border-white/[0.06] flex items-center justify-center group-active:scale-90 transition">
+                        <i data-lucide="flag" class="w-5 h-5 text-[#1A1918] dark:text-gray-200"></i>
+                    </div>
+                    <span class="text-xs font-bold text-[#1A1918] dark:text-gray-200">أهداف</span>
+                </button>
+            </section>
+
+            <!-- بطاقة الملخص (دخل / صرفت / معاك) -->
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[28px] p-4 shadow-sm border border-black/[0.03] dark:border-white/[0.05] mt-2">
+                <div class="grid grid-cols-2 divide-x divide-x-reverse divide-gray-100 dark:divide-white/10 pb-4">
+                    <!-- دخل -->
+                    <div class="text-center px-2">
+                        <p class="text-xs font-semibold text-gray-400 mb-1">دخل</p>
+                        <p id="home-total-income" class="text-lg font-extrabold text-gray-500 dark:text-gray-300">لسه</p>
+                    </div>
+                    <!-- صرفت -->
+                    <div class="text-center px-2">
+                        <p class="text-xs font-semibold text-gray-400 mb-1">صرفت</p>
+                        <p id="home-total-expense" class="text-lg font-extrabold text-gray-500 dark:text-gray-300">لسه</p>
+                    </div>
+                </div>
+
+                <!-- قسم "معاك" القابل للنقر -->
+                <button onclick="openCashWalletModal()" class="w-full bg-[#F7F5F2] dark:bg-[#282623] hover:bg-[#F0EDE8] transition rounded-2xl p-3.5 flex items-center justify-between text-right">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#E6F2ED] dark:bg-emerald-950/70 flex items-center justify-center text-[#1E6B52] dark:text-emerald-400 shrink-0">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold text-[#1A1918] dark:text-white">معاك</p>
+                            <p id="home-cash-subtitle" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">اكتب الفلوس اللي معاك دلوقتي</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-400"></i>
+                </button>
+            </section>
+
+            <!-- أحدث العمليات في الرئيسية (تظهر عند وجود عمليات) -->
+            <section id="home-recent-section" class="hidden mt-5">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                    <h3 class="text-sm font-extrabold text-gray-700 dark:text-gray-200">آخر حاجات سجّلتها</h3>
+                    <button onclick="navigateTo('details')" class="text-xs font-bold text-[#C0562B]">عرض الكل</button>
+                </div>
+                <div id="home-recent-list" class="space-y-2"></div>
+            </section>
+        </main>
+
+
+        <!-- ==================== 2. شاشة التفاصيل والرسوم البيانية (DETAILS) ==================== -->
+        <main id="screen-details" class="hidden relative z-10 flex-1 flex flex-col px-5 pt-5 pb-32 overflow-y-auto no-scrollbar screen-enter">
+            
+            <!-- شريط الشهر والفلترة -->
+            <header class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 id="details-month-title" class="text-xl font-black text-[#1A1918] dark:text-white">نوفمبر ٢٠٢٦</h2>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="changeMonth(1)" class="w-9 h-9 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm active:scale-90 transition">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm active:scale-90 transition">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- زر التصفية (Filter) -->
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="cycleDetailsFilter()" id="details-filter-btn" class="flex items-center gap-2 bg-white dark:bg-[#1F1E1C] px-3.5 py-2 rounded-full shadow-sm text-xs font-bold text-gray-700 dark:text-gray-200 border border-black/[0.04]">
+                    <i data-lucide="list-filter" class="w-4 h-4 text-[#C0562B]"></i>
+                    <span id="details-filter-label">كل العمليات</span>
+                </button>
+                <div id="details-summary-pill" class="text-xs font-bold text-gray-500"></div>
+            </div>
+
+            <!-- بطاقة الرسم البياني الدائري (Donut Chart) -->
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[30px] p-6 shadow-sm border border-black/[0.03] dark:border-white/[0.05] flex flex-col items-center justify-center">
+                <div class="relative w-52 h-52 flex items-center justify-center">
+                    <svg id="donut-svg" viewBox="0 0 200 200" class="w-full h-full -rotate-90 transform">
+                        <!-- الحلقة الخلفية الرمادية -->
+                        <circle cx="100" cy="100" r="80" fill="transparent" stroke="#E5E2DC" stroke-width="14" class="dark:stroke-white/10" />
+                        <!-- حلقات الفئات تُرسم ديناميكياً هنا -->
+                        <g id="donut-segments"></g>
+                    </svg>
+                    
+                    <!-- النص في منتصف الدائرة -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                        <span class="text-xs font-semibold text-gray-400">فاضل تصرفه</span>
+                        <span id="donut-remaining-text" class="text-2xl font-black text-[#1A1918] dark:text-white mt-0.5">١٣,٠٠٠ ج.م</span>
+                        <span id="donut-status-sub" class="text-[11px] font-bold text-gray-400 mt-0.5">الميزانية كاملة</span>
+                    </div>
+                </div>
+
+                <!-- دليل ألوان الفئات المصروفة -->
+                <div id="donut-legend" class="w-full flex flex-wrap justify-center gap-2 mt-4"></div>
+            </section>
+
+            <!-- حالة الشهر الجديد الفارغ -->
+            <section id="details-empty-state" class="text-center mt-6 px-2">
+                <h3 class="text-xl font-black text-[#1A1918] dark:text-white mb-1.5">شهر جديد، والميزانية كاملة</h3>
+                <p class="text-xs font-medium text-gray-500 dark:text-gray-400 mb-6">أول ما تسجّل حاجة، الدايرة تتملي وكل فئة تاخد لونها.</p>
+                
+                <button onclick="openVoiceModal()" class="w-full bg-[#C0562B] hover:bg-[#A84821] text-white font-extrabold text-base py-4 rounded-full shadow-lg shadow-[#C0562B]/25 active:scale-98 transition">
+                    قول صرفت إيه
+                </button>
+                
+                <button onclick="openManualEntry('expense')" class="mt-4 inline-block text-sm font-bold text-gray-600 dark:text-gray-300 underline underline-offset-4">
+                    أو اكتبها
+                </button>
+            </section>
+
+            <!-- قائمة العمليات المسجلة -->
+            <section id="details-transactions-section" class="hidden mt-6 space-y-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-extrabold text-gray-700 dark:text-gray-200">سجل العمليات</h3>
+                    <span id="tx-count-badge" class="text-xs font-bold text-gray-400"></span>
+                </div>
+                <div id="details-tx-list" class="space-y-2.5"></div>
+            </section>
+
+            <!-- قسم "اللي مسحته" (سلة المحذوفات القابلة للاستعادة) -->
+            <section class="mt-6">
+                <button onclick="toggleDeletedDrawer()" class="w-full bg-white dark:bg-[#1F1E1C] rounded-2xl p-4 shadow-sm border border-black/[0.03] dark:border-white/[0.05] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-extrabold text-[#1A1918] dark:text-white">اللي مسحته</span>
+                            <span id="deleted-count-text" class="text-xs text-gray-400 mr-2">(٠)</span>
+                        </div>
+                    </div>
+                    <i id="deleted-chevron" data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform"></i>
+                </button>
+                <div id="deleted-list-container" class="hidden mt-2 space-y-2"></div>
+            </section>
+        </main>
+
+
+        <!-- ==================== 3. شاشة الإعدادات (SETTINGS) ==================== -->
+        <main id="screen-settings" class="hidden relative z-10 flex-1 flex flex-col px-5 pt-5 pb-24 overflow-y-auto no-scrollbar screen-enter">
+            
+            <!-- شريط العنوان -->
+            <header class="flex items-center justify-between mb-6">
+                <button onclick="navigateTo('home')" class="w-10 h-10 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm active:scale-90 transition">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <h2 class="text-lg font-black">الإعدادات</h2>
+                <div class="w-10"></div>
+            </header>
+
+            <!-- بطاقة الملف الشخصي -->
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[28px] p-5 shadow-sm border border-black/[0.03] dark:border-white/[0.05] mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="text-right">
+                        <div class="flex items-center gap-2">
+                            <h3 id="settings-user-name" class="text-lg font-black">mohamed ali</h3>
+                            <button onclick="editProfileName()" class="text-gray-400 hover:text-[#C0562B]"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5">elseredy@gmail.com</p>
+                        <p class="text-[11px] font-semibold text-gray-400 mt-1">بياناتك محفوظة محلياً وأونلاين</p>
+                    </div>
+                    <div class="relative">
+                        <div id="settings-avatar-letter" class="w-14 h-14 rounded-full bg-[#F7EAE4] text-[#C0562B] flex items-center justify-center text-2xl font-black">m</div>
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#C0562B] text-white flex items-center justify-center border-2 border-white">
+                            <i data-lucide="camera" class="w-3 h-3"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بانر برو -->
+                <div onclick="showToast('نسخة برو مفعّلة!', 'كل مميزات الذكاء الصوتي والتحليل شغالة معاك مجاناً ✨', '💎')" class="mt-4 bg-[#F7EAE4]/70 dark:bg-[#C0562B]/15 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-98 transition">
+                    <div class="flex items-center gap-2 bg-[#EFE2D3] dark:bg-[#C0562B]/30 px-3 py-1.5 rounded-full text-xs font-black text-[#8C4A27] dark:text-[#F3A683]">
+                        <i data-lucide="gem" class="w-3.5 h-3.5"></i>
+                        <span>برو</span>
+                    </div>
+                    <div class="text-right flex-1 mr-3">
+                        <p class="text-sm font-extrabold text-[#1A1918] dark:text-white">شوف برو بيعمل إيه</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400">يسجّل مصاريفك بصوتك الذكي كل يوم</p>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-400"></i>
+                </div>
+            </section>
+
+            <!-- قسم: حسابي -->
+            <div class="flex items-center justify-between px-1 mb-2">
+                <span class="text-xs font-extrabold text-gray-500">حسابي</span>
+                <span class="text-[11px] text-gray-400">الحاجات دي للحساب ده بس</span>
+            </div>
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[26px] divide-y divide-gray-100 dark:divide-white/5 shadow-sm mb-6 overflow-hidden">
+                <!-- الميزانية -->
+                <button onclick="openBudgetModal()" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#E6F2ED] text-[#1E6B52] flex items-center justify-center">
+                            <i data-lucide="coins" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">الميزانية</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span id="settings-budget-val" class="text-xs font-bold">١٣,٠٠٠ ج.م</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- الفئات -->
+                <button onclick="navigateTo('categories')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#E8EEF5] text-[#4A6B8C] flex items-center justify-center">
+                            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">الفئات</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span id="settings-cat-count" class="text-xs font-bold">١١</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- اللي بيتكرر -->
+                <button onclick="openSubModal('recurring')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#F2EBF5] text-[#7A528C] flex items-center justify-center">
+                            <i data-lucide="repeat" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">اللي بيتكرر</span>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-400"></i>
+                </button>
+
+                <!-- امتى بتقبض؟ -->
+                <button onclick="openPaydayModal()" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#FDF2E3] text-[#B87A28] flex items-center justify-center">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">امتى بتقبض؟</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span id="settings-payday-val" class="text-xs font-bold">٤</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+
+                <!-- العملة -->
+                <button onclick="cycleCurrency()" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 flex items-center justify-center">
+                            <i data-lucide="banknote" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">العملة</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span id="settings-currency-name" class="text-xs font-bold">جنيه مصري</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+            </section>
+
+            <!-- قسم: إزاي بتسجّل -->
+            <div class="px-1 mb-2">
+                <span class="text-xs font-extrabold text-gray-500">إزاي بتسجّل</span>
+            </div>
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[26px] divide-y divide-gray-100 dark:divide-white/5 shadow-sm mb-6 overflow-hidden">
+                <div class="p-3.5 text-[11px] text-gray-400">ظبّطها مرة، وبعد كده عملياتك هتوصل هنا لوحدها.</div>
+                <button onclick="openSubModal('sms-parser')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3 text-right">
+                        <div class="w-10 h-10 rounded-xl bg-[#F7EAE4] text-[#C0562B] flex items-center justify-center shrink-0">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold">البنوك والكروت والمحافظ</p>
+                            <p class="text-[11px] text-gray-400">الصق رسالة البنك أو إنستاباي وتيلدا</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-400"></i>
+                </button>
+
+                <button onclick="openVoiceModal()" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3 text-right">
+                        <div class="w-10 h-10 rounded-xl bg-[#F2EBF5] text-[#7A528C] flex items-center justify-center shrink-0">
+                            <i data-lucide="mic" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold">الصوت والكلمات اللي حفظها</p>
+                            <p class="text-[11px] text-gray-400">المحلل الذكي للهجة المصرية</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span class="text-xs font-bold text-[#1E6B52]">شغّال</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+            </section>
+
+            <!-- قسم: التطبيق -->
+            <div class="px-1 mb-2">
+                <span class="text-xs font-extrabold text-gray-500">التطبيق</span>
+            </div>
+            <section class="bg-white dark:bg-[#1F1E1C] rounded-[26px] divide-y divide-gray-100 dark:divide-white/5 shadow-sm mb-6 overflow-hidden">
+                <!-- تعليقات على صرفك -->
+                <div class="p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#F7EAE4] text-[#C0562B] flex items-center justify-center">
+                            <i data-lucide="flame" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">تعليقات على صرفك</span>
+                    </div>
+                    <button onclick="toggleFunnyComments()" id="toggle-comments-btn" class="w-12 h-7 rounded-full bg-[#C0562B] p-1 transition-colors flex items-center justify-end">
+                        <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                    </button>
+                </div>
+
+                <!-- الشكل واللغة (فاتح / داكن) -->
+                <button onclick="toggleDarkMode()" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/60 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#F2EBF5] text-[#7A528C] flex items-center justify-center">
+                            <i data-lucide="palette" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-sm font-extrabold">الشكل واللغة</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-gray-400">
+                        <span id="settings-theme-label" class="text-xs font-bold">فاتح · عربي</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </div>
+                </button>
+            </section>
+        </main>
+
+
+        <!-- ==================== 4. شاشة الفئات (CATEGORIES) ==================== -->
+        <main id="screen-categories" class="hidden relative z-10 flex-1 flex flex-col px-5 pt-5 pb-24 overflow-y-auto no-scrollbar screen-enter">
+            
+            <!-- شريط علوي -->
+            <header class="flex items-center justify-between mb-4">
+                <button onclick="navigateTo('settings')" class="w-10 h-10 rounded-full bg-white dark:bg-[#1F1E1C] flex items-center justify-center shadow-sm active:scale-90 transition">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <h2 class="text-lg font-black">الفئات</h2>
+                <div class="w-10"></div>
+            </header>
+
+            <!-- زر التبديل بين صرف و دخل -->
+            <div class="mx-auto bg-white dark:bg-[#1F1E1C] p-1 rounded-full shadow-sm flex items-center gap-1 mb-4 border border-black/[0.04]">
+                <button onclick="switchCatTab('expense')" id="cat-tab-expense" class="px-6 py-2 rounded-full text-xs font-extrabold bg-[#F7EAE4] text-[#C0562B] border border-[#C0562B]/30 transition">صرف</button>
+                <button onclick="switchCatTab('income')" id="cat-tab-income" class="px-6 py-2 rounded-full text-xs font-extrabold text-gray-500 transition">دخل</button>
+            </div>
+
+            <p id="cat-helper-text" class="text-center text-xs text-gray-500 mb-4 px-4 leading-relaxed">
+                دوس على أي فئة عشان تغيّر شكلها ولونها، أو تحطلها حدّ في الشهر.
+            </p>
+
+            <!-- قائمة الفئات -->
+            <div id="categories-list-card" class="bg-white dark:bg-[#1F1E1C] rounded-[26px] divide-y divide-gray-100 dark:divide-white/5 shadow-sm overflow-hidden mb-5"></div>
+
+            <!-- بطاقة الفئات الجاهزة المقترحة -->
+            <div id="suggested-categories-box" class="bg-white dark:bg-[#1F1E1C] rounded-[26px] p-5 shadow-sm text-center mb-4">
+                <h4 class="text-sm font-black mb-3">فيه فئات جاهزة ناقصاك</h4>
+                <div class="flex items-center justify-center gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-white/10 text-xs font-bold">
+                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> مشتريات
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-white/10 text-xs font-bold">
+                        <i data-lucide="shirt" class="w-3.5 h-3.5"></i> ملابس
+                    </span>
+                </div>
+                <button onclick="addSuggestedCategories()" class="w-full bg-[#C0562B] text-white font-extrabold text-sm py-3.5 rounded-full shadow-md active:scale-98 transition">
+                    ضيفهم
+                </button>
+                <button onclick="document.getElementById('suggested-categories-box').classList.add('hidden')" class="mt-3 text-xs font-bold text-gray-400 underline">
+                    مش محتاجهم
+                </button>
+            </div>
+
+            <!-- زر إضافة فئة جديدة -->
+            <button onclick="openNewCategoryModal()" class="w-full bg-white dark:bg-[#1F1E1C] py-4 rounded-full shadow-sm text-sm font-extrabold flex items-center justify-center gap-2 border border-black/[0.04] active:scale-98 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>فئة جديدة</span>
+            </button>
+        </main>
+
+
+        <!-- ==================== شريط التنقل السفلي العائم (FLOATING BOTTOM NAV) ==================== -->
+        <nav id="bottom-nav" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 w-[90%] max-w-[395px] bg-white/95 dark:bg-[#1F1E1C]/95 backdrop-blur-md rounded-full p-2 floating-nav-shadow border border-black/[0.04] dark:border-white/[0.07] flex items-center justify-between">
+            
+            <!-- زر الرئيسية (يمين في RTL) -->
+            <button onclick="navigateTo('home')" id="nav-btn-home" class="flex-1 py-2.5 px-4 rounded-full bg-[#EFECE7] dark:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
+                <i data-lucide="home" class="w-5 h-5 text-[#1A1918] dark:text-white"></i>
+                <span class="text-[11px] font-extrabold text-[#1A1918] dark:text-white">الرئيسية</span>
+            </button>
+
+            <!-- زر الميكروفون الدائري البرتقالي الكبير في المنتصف -->
+            <button onclick="openVoiceModal()" aria-label="تسجيل صوتي" class="mx-3 w-14 h-14 rounded-full bg-[#C0562B] hover:bg-[#A84821] text-white flex items-center justify-center shadow-lg shadow-[#C0562B]/35 active:scale-90 transition shrink-0">
+                <i data-lucide="mic" class="w-6 h-6"></i>
+            </button>
+
+            <!-- زر التفاصيل (يسار في RTL) -->
+            <button onclick="navigateTo('details')" id="nav-btn-details" class="flex-1 py-2.5 px-4 rounded-full flex flex-col items-center justify-center gap-0.5 text-gray-400 transition">
+                <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold">التفاصيل</span>
+            </button>
+        </nav>
+
+
+        <!-- ==================== 5. نافذة التسجيل الصوتي الذكي (VOICE MODAL) ==================== -->
+        <div id="voice-modal" class="hidden fixed inset-0 z-50 bg-[#F7F5F2] dark:bg-[#141312] flex flex-col justify-between p-6 max-w-[440px] mx-auto">
+            <div class="warm-top-glow absolute inset-x-0 top-0 h-80 pointer-events-none"></div>
+            
+            <!-- زر الإغلاق العلوي -->
+            <div class="relative z-10 flex justify-end">
+                <button onclick="closeVoiceModal()" class="w-11 h-11 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm flex items-center justify-center active:scale-90 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- الحالة 1: قبل بدء التسجيل -->
+            <div id="voice-idle-view" class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-2">
+                <!-- زر الميكروفون المتوهج -->
+                <button onclick="startVoiceRecording()" class="relative w-44 h-44 flex items-center justify-center mb-8 group active:scale-95 transition">
+                    <span class="mic-ring-outer absolute inset-0 rounded-full bg-[#C0562B]"></span>
+                    <span class="mic-ring-inner absolute inset-3.5 rounded-full bg-[#C0562B]"></span>
+                    <span class="relative w-28 h-28 rounded-full bg-[#C0562B] text-white flex items-center justify-center shadow-xl shadow-[#C0562B]/30">
+                        <i data-lucide="mic" class="w-11 h-11"></i>
+                    </span>
+                </button>
+
+                <h2 class="text-2xl font-black text-[#1A1918] dark:text-white mb-2">احكي عادي زي ما بتتكلم</h2>
+                <p class="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-5">وتقدر تقول كذا حاجة مع بعض</p>
+
+                <!-- أمثلة قابلة للنقر للتجربة الفورية أو الإلهام -->
+                <div class="space-y-2.5 text-xs font-bold text-gray-500 dark:text-gray-400">
+                    <button onclick="simulateVoicePhrase('صرفت ٨٠ أوبر و٤٥ قهوة')" class="block mx-auto hover:text-[#C0562B] transition">
+                        «صرفت ٨٠ أوبر و٤٥ قهوة»
+                    </button>
+                    <button onclick="simulateVoicePhrase('قبضت المرتب ٨,٥٠٠')" class="block mx-auto hover:text-[#1E6B52] transition">
+                        «قبضت المرتب ٨,٥٠٠»
+                    </button>
+                    <button onclick="simulateVoicePhrase('دفعت ٢٥٠ بنزين و١٢٠ غدا في مطعم')" class="block mx-auto hover:text-[#C0562B] transition">
+                        «دفعت ٢٥٠ بنزين و١٢٠ غدا في مطعم»
+                    </button>
+                </div>
+            </div>
+
+            <!-- الحالة 2: أثناء التسجيل المباشر -->
+            <div id="voice-recording-view" class="hidden relative z-10 flex-1 flex flex-col items-center justify-center text-center px-2">
+                <!-- عداد الوقت المباشر -->
+                <div class="inline-flex items-center gap-2 bg-[#F5E1DC] dark:bg-red-950/60 px-3.5 py-1.5 rounded-full mb-4">
+                    <span class="w-2 h-2 rounded-full bg-[#C0562B] animate-ping"></span>
+                    <span id="voice-timer" class="text-xs font-black text-[#C0562B] tracking-wider">٠٠:٠٠</span>
+                </div>
+
+                <h2 class="text-2xl font-black text-[#1A1918] dark:text-white mb-6">بنسجّل كلامك...</h2>
+
+                <!-- زر الإيقاف المربع داخل الدائرة البرتقالية -->
+                <button onclick="stopVoiceRecording()" class="relative w-44 h-44 flex items-center justify-center mb-6 active:scale-95 transition">
+                    <span class="mic-ring-outer absolute inset-0 rounded-full bg-[#C0562B]"></span>
+                    <span class="mic-ring-inner absolute inset-3.5 rounded-full bg-[#C0562B]"></span>
+                    <span class="relative w-28 h-28 rounded-full bg-[#C0562B] text-white flex items-center justify-center shadow-xl">
+                        <span class="w-8 h-8 rounded-lg bg-white block"></span>
+                    </span>
+                </button>
+
+                <!-- النص المباشر الملتقط من الميكروفون -->
+                <div class="min-h-[48px] max-w-xs mx-auto mb-4 px-4 py-2 rounded-2xl bg-white/70 dark:bg-white/5 border border-black/5">
+                    <p id="voice-live-transcript" class="text-sm font-bold text-[#1A1918] dark:text-gray-200">اتكلم دلوقتي، أنا سامعك...</p>
+                </div>
+
+                <!-- موجة النقاط المتفاعلة -->
+                <div id="voice-dots-wave" class="recording-active flex items-center justify-center gap-1.5 h-7 mb-3">
+                    <span class="sound-dot" style="animation-delay: 0.05s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.15s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.25s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.35s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.45s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.55s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.65s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.75s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.65s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.55s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.45s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.35s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.25s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.15s"></span>
+                    <span class="sound-dot" style="animation-delay: 0.05s"></span>
+                </div>
+
+                <p class="text-xs font-semibold text-gray-500">دوس تاني لما تخلّص</p>
+            </div>
+
+            <!-- الحالة 3: شاشة تأكيد العمليات المستخرجة من الصوت -->
+            <div id="voice-confirm-view" class="hidden relative z-10 flex-1 flex flex-col justify-between py-2 overflow-y-auto no-scrollbar">
+                <div>
+                    <div class="text-center mb-4">
+                        <span class="inline-block bg-[#E6F2ED] text-[#1E6B52] text-xs font-extrabold px-3 py-1 rounded-full mb-2">فهمت كلامك ✨</span>
+                        <h3 class="text-xl font-black">راجع وسجّل العمليات</h3>
+                        <p id="voice-parsed-raw" class="text-xs text-gray-500 mt-1 italic"></p>
+                    </div>
+
+                    <div id="voice-parsed-items" class="space-y-2.5 max-h-[52vh] overflow-y-auto no-scrollbar pr-0.5"></div>
+                </div>
+
+                <div class="pt-4 space-y-2.5">
+                    <button onclick="saveParsedVoiceTransactions()" class="w-full bg-[#C0562B] text-white font-extrabold py-4 rounded-full shadow-lg shadow-[#C0562B]/25 active:scale-98 transition">
+                        تأكيد وحفظ الكل
+                    </button>
+                    <button onclick="resetVoiceModalToIdle()" class="w-full py-2.5 text-xs font-bold text-gray-500">
+                        إعادة التسجيل
+                    </button>
+                </div>
+            </div>
+
+            <!-- زر سفلي: أو اكتبه بإيدك -->
+            <div id="voice-footer-manual" class="relative z-10 text-center pb-2">
+                <button onclick="closeVoiceModal(); openManualEntry('expense')" class="inline-flex items-center gap-2 text-sm font-extrabold text-gray-600 dark:text-gray-300 hover:text-[#C0562B] transition py-2 px-4">
+                    <i data-lucide="keyboard" class="w-4 h-4"></i>
+                    <span>أو اكتبه بإيدك</span>
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ==================== 6. شاشة الإدخال اليدوي (MANUAL ENTRY) ==================== -->
+        <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-[#F7F5F2] dark:bg-[#141312] flex flex-col justify-between p-5 max-w-[440px] mx-auto overflow-y-auto no-scrollbar">
+            <div class="warm-top-glow absolute inset-x-0 top-0 h-64 pointer-events-none"></div>
+
+            <!-- الشريط العلوي: تبديل صرف/دخل + إغلاق -->
+            <div class="relative z-10 flex items-center justify-between">
+                <div class="w-10"></div>
+                <div class="bg-white dark:bg-[#1F1E1C] p-1 rounded-full shadow-sm flex items-center gap-1 border border-black/[0.04]">
+                    <button onclick="setManualType('expense')" id="manual-tab-expense" class="px-5 py-1.5 rounded-full text-xs font-extrabold bg-[#F7EAE4] text-[#C0562B] border border-[#C0562B]/30 transition">صرف</button>
+                    <button onclick="setManualType('income')" id="manual-tab-income" class="px-5 py-1.5 rounded-full text-xs font-extrabold text-gray-500 transition">دخل</button>
+                </div>
+                <button onclick="closeManualEntry()" class="w-10 h-10 rounded-full bg-white dark:bg-[#1F1E1C] shadow-sm flex items-center justify-center active:scale-90 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- عرض المبلغ الكبير -->
+            <div class="relative z-10 text-center my-3">
+                <div class="flex items-center justify-center gap-1.5" dir="ltr">
+                    <span id="manual-amount-display" class="text-4xl font-black text-[#1A1918] dark:text-white tracking-tight">٠</span>
+                    <span class="w-[3px] h-9 bg-[#C0562B] rounded-full amount-cursor"></span>
+                    <span class="text-lg font-bold text-gray-400 mr-1">ج.م</span>
+                </div>
+                <p id="manual-amount-hint" class="text-xs font-semibold text-gray-400 mt-1">اكتب المبلغ الأول</p>
+            </div>
+
+            <!-- بطاقة تفاصيل العملية -->
+            <div class="relative z-10 space-y-2.5">
+                <div class="bg-white dark:bg-[#1F1E1C] rounded-[24px] divide-y divide-gray-100 dark:divide-white/5 shadow-sm overflow-hidden">
+                    <!-- اسم الحاجة -->
+                    <div class="p-3.5 flex items-center gap-3">
+                        <i data-lucide="pencil" class="w-4 h-4 text-gray-400 shrink-0"></i>
+                        <input id="manual-title-input" type="text" placeholder="اكتب اسم الحاجة" class="w-full bg-transparent text-sm font-bold text-right focus:outline-none placeholder:text-gray-400">
+                    </div>
+
+                    <!-- اختيار الفئة -->
+                    <button onclick="toggleManualCategoryPicker()" class="w-full p-3.5 flex items-center justify-between text-right">
+                        <div class="flex items-center gap-3">
+                            <div id="manual-selected-cat-box" class="w-10 h-10 rounded-xl border-2 border-dashed border-gray-300 dark:border-white/20 flex items-center justify-center text-gray-400">
+                                <i id="manual-selected-cat-icon" data-lucide="sparkles" class="w-4 h-4 hidden"></i>
+                            </div>
+                            <div>
+                                <p id="manual-selected-cat-name" class="text-sm font-extrabold text-[#C0562B]">اختار الفئة</p>
+                                <p class="text-[11px] text-gray-400">لو سيبتها هتروح «غيره»</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                    </button>
+
+                    <!-- قائمة الفئات المنسدلة داخل الإدخال اليدوي -->
+                    <div id="manual-cat-grid" class="hidden p-3 bg-[#F7F5F2] dark:bg-[#262421] grid grid-cols-3 gap-2 max-h-40 overflow-y-auto"></div>
+
+                    <!-- التاريخ والوقت -->
+                    <div class="p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="calendar" class="w-4 h-4 text-gray-500"></i>
+                            <span class="text-sm font-extrabold">النهارده</span>
+                        </div>
+                        <span id="manual-time-badge" class="bg-[#F7F5F2] dark:bg-white/10 px-3 py-1 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-300">٨:١٢ م</span>
+                    </div>
+                </div>
+
+                <!-- اختيارات تانية (قابلة للطي) -->
+                <div class="bg-white dark:bg-[#1F1E1C] rounded-[24px] shadow-sm overflow-hidden">
+                    <button onclick="document.getElementById('manual-extra-options').classList.toggle('hidden')" class="w-full p-3.5 flex items-center justify-between text-right">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-white/10 flex items-center justify-center text-gray-600 dark:text-gray-300">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-extrabold">اختيارات تانية</p>
+                                <p class="text-[11px] text-gray-400">فلوس رجعتلك؟ · من الميزانية · بيتحسب في «معاك»</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                    </button>
+                    <div id="manual-extra-options" class="hidden px-4 pb-3.5 pt-1 border-t border-gray-100 dark:border-white/5 space-y-2 text-xs font-bold">
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span>خصم/إضافة تلقائية لرصيد «معاك»</span>
+                            <input id="opt-affect-cash" type="checkbox" checked class="accent-[#C0562B] w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between py-1 cursor-pointer">
+                            <span>استبعاد من الميزانية الشهرية</span>
+                            <input id="opt-exclude-budget" type="checkbox" class="accent-[#C0562B] w-4 h-4">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لوحة الأرقام المدمجة -->
+            <div class="relative z-10 mt-3">
+                <div class="grid grid-cols-3 gap-2 mb-3" dir="rtl">
+                    <button onclick="pressKeypad('1')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">١</button>
+                    <button onclick="pressKeypad('2')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٢</button>
+                    <button onclick="pressKeypad('3')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٣</button>
+                    <button onclick="pressKeypad('4')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٤</button>
+                    <button onclick="pressKeypad('5')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٥</button>
+                    <button onclick="pressKeypad('6')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٦</button>
+                    <button onclick="pressKeypad('7')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٧</button>
+                    <button onclick="pressKeypad('8')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٨</button>
+                    <button onclick="pressKeypad('9')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٩</button>
+                    <button onclick="pressKeypad('00')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-lg font-black shadow-sm active:scale-95 transition">٠٠</button>
+                    <button onclick="pressKeypad('0')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl text-xl font-black shadow-sm active:scale-95 transition">٠</button>
+                    <button onclick="pressKeypad('backspace')" class="bg-white dark:bg-[#1F1E1C] py-3 rounded-2xl flex items-center justify-center shadow-sm active:scale-95 transition">
+                        <i data-lucide="delete" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <button id="manual-submit-btn" onclick="submitManualTransaction()" class="w-full bg-[#D6A591] text-white font-extrabold text-base py-4 rounded-full transition-colors">
+                    سجّل الصرف
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ==================== 7. نوافذ فرعية تفاعلية (Modals) ==================== -->
+        <div id="generic-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div id="generic-modal-content" class="w-full max-w-[410px] bg-white dark:bg-[#1F1E1C] rounded-[30px] p-6 shadow-2xl screen-enter max-h-[85vh] overflow-y-auto no-scrollbar"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==================== البيانات الافتراضية وإدارة الحالة (State) ====================
+        const DEFAULT_EXPENSE_CATEGORIES = [
+            { id: 'food', name: 'أكل', icon: 'utensils', bg: '#F7EAE4', color: '#8C4A27', limit: 0 },
+            { id: 'transport', name: 'مواصلات', icon: 'bus', bg: '#FDF2E3', color: '#B87A28', limit: 0 },
+            { id: 'fuel', name: 'بنزين', icon: 'fuel', bg: '#E8EEF5', color: '#4A6B8C', limit: 0 },
+            { id: 'groceries', name: 'بقالة', icon: 'shopping-cart', bg: '#F5EAE8', color: '#8C4A4A', limit: 0 },
+            { id: 'drinks', name: 'مشروبات', icon: 'cup-soda', bg: '#F5ECE8', color: '#8C584A', limit: 0 },
+            { id: 'bills', name: 'فواتير', icon: 'receipt', bg: '#EDF2E6', color: '#586E3E', limit: 0 },
+            { id: 'health', name: 'صحة', icon: 'heart-pulse', bg: '#F7E8EC', color: '#9E3E58', limit: 0 },
+            { id: 'education', name: 'تعليم', icon: 'graduation-cap', bg: '#F0EBF5', color: '#684A8C', limit: 0 },
+            { id: 'entertainment', name: 'ترفيه', icon: 'gamepad-2', bg: '#FDF2E3', color: '#9E6B28', limit: 0 },
+            { id: 'transfer', name: 'تحويل', icon: 'send', bg: '#F2EBF5', color: '#7A528C', limit: 0 },
+            { id: 'other', name: 'غيره', icon: 'sparkles', bg: '#F7EAE4', color: '#C0562B', limit: 0 }
+        ];
+
+        const DEFAULT_INCOME_CATEGORIES = [
+            { id: 'salary', name: 'مرتب', icon: 'banknote', bg: '#E6F2ED', color: '#1E6B52' },
+            { id: 'work', name: 'شغل', icon: 'briefcase', bg: '#EDF2E6', color: '#586E3E' },
+            { id: 'gift', name: 'هدية', icon: 'gift', bg: '#F7E8EC', color: '#8C4A58' },
+            { id: 'inc_transfer', name: 'تحويل', icon: 'arrow-left-right', bg: '#FDF2E3', color: '#B87A28' },
+            { id: 'inc_other', name: 'غيره', icon: 'sparkles', bg: '#F7EAE4', color: '#C0562B' }
+        ];
+
+        const CURRENCIES = [
+            { code: 'ج.م', name: 'جنيه مصري' },
+            { code: 'ر.س', name: 'ريال سعودي' },
+            { code: 'د.إ', name: 'درهم إماراتي' },
+            { code: '$', name: 'دولار أمريكي' }
+        ];
+
+        const ARABIC_MONTHS = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        let state = {
+            userName: 'mohamed ali',
+            budget: 13000,
+            payday: 4,
+            currencyIndex: 0,
+            cashOnHand: null,
+            privacyMode: false,
+            funnyComments: true,
+            darkMode: false,
+            currentMonth: 10, // نوفمبر (0-indexed)
+            currentYear: 2026,
+            expenseCategories: JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES)),
+            incomeCategories: JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)),
+            transactions: [],
+            deletedTransactions: [],
+            recurringItems: [
+                { id: 'rec1', title: 'اشتراك الإنترنت', amount: 350, categoryId: 'bills', day: 5 },
+                { id: 'rec2', title: 'اشتراك الجيم', amount: 600, categoryId: 'health', day: 1 }
+            ],
+            goals: [
+                { id: 'g1', title: 'صندوق الطوارئ', target: 20000, saved: 6500 },
+                { id: 'g2', title: 'سفرية دهب', target: 8000, saved: 2400 }
+            ]
+        };
+
+        // تحميل البيانات المحفوظة من localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('masareefi_egypt_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Could not load state', e);
+            }
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('masareefi_egypt_state_v1', JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not save state', e);
+            }
+        }
+
+        // ==================== أدوات تنسيق الأرقام العربية ====================
+        function toArabicDigits(str) {
+            const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(str).replace(/\d/g, d => eastern[d]);
+        }
+
+        function formatMoney(num, hideIfPrivate = true) {
+            if (hideIfPrivate && state.privacyMode) return '•••••';
+            const rounded = Math.round(Number(num) * 100) / 100;
+            const formatted = rounded.toLocaleString('en-US');
+            return toArabicDigits(formatted);
+        }
+
+        function getCurrencyCode() {
+            return CURRENCIES[state.currencyIndex].code;
+        }
+
+        // ==================== التنقل بين الشاشات ====================
+        let currentScreen = 'home';
+
+        function navigateTo(screen) {
+            currentScreen = screen;
+            ['home', 'details', 'settings', 'categories'].forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`screen-${screen}`).classList.remove('hidden');
+
+            // إظهار/إخفاء الشريط السفلي العائم
+            const bottomNav = document.getElementById('bottom-nav');
+            if (screen === 'home' || screen === 'details') {
+                bottomNav.classList.remove('hidden');
+            } else {
+                bottomNav.classList.add('hidden');
+            }
+
+            // تحديث حالة أزرار الشريط السفلي
+            const btnHome = document.getElementById('nav-btn-home');
+            const btnDetails = document.getElementById('nav-btn-details');
+            if (screen === 'home') {
+                btnHome.className = 'flex-1 py-2.5 px-4 rounded-full bg-[#EFECE7] dark:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition text-[#1A1918] dark:text-white';
+                btnDetails.className = 'flex-1 py-2.5 px-4 rounded-full flex flex-col items-center justify-center gap-0.5 text-gray-400 transition';
+            } else if (screen === 'details') {
+                btnDetails.className = 'flex-1 py-2.5 px-4 rounded-full bg-[#EFECE7] dark:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition text-[#1A1918] dark:text-white';
+                btnHome.className = 'flex-1 py-2.5 px-4 rounded-full flex flex-col items-center justify-center gap-0.5 text-gray-400 transition';
+            }
+
+            renderAll();
+            lucide.createIcons();
+        }
+
+        // ==================== تحديث الواجهة بالكامل ====================
+        let detailsFilter = 'all'; // 'all' | 'expense' | 'income'
+
+        function renderAll() {
+            const monthTxs = state.transactions.filter(tx => tx.month === state.currentMonth && tx.year === state.currentYear);
+            const totalExpense = monthTxs.filter(t => t.type === 'expense' && !t.excludeBudget).reduce((s, t) => s + t.amount, 0);
+            const totalIncome = monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+            
+            const effectiveBudget = state.budget + totalIncome;
+            const remaining = Math.max(0, effectiveBudget - totalExpense);
+            const overBudget = totalExpense > effectiveBudget;
+
+            // 1. الشاشة الرئيسية
+            const remEl = document.getElementById('home-remaining-amount');
+            remEl.textContent = overBudget ? `-${formatMoney(totalExpense - effectiveBudget)}` : formatMoney(remaining);
+            remEl.className = `text-[46px] leading-none font-black tracking-tight ${overBudget ? 'text-red-600' : 'text-[#1A1918] dark:text-white'}`;
+            document.getElementById('home-currency-label').textContent = getCurrencyCode();
+
+            // شريط التقدم
+            const pct = effectiveBudget > 0 ? Math.min(100, (totalExpense / effectiveBudget) * 100) : 0;
+            const progBar = document.getElementById('home-progress-bar');
+            progBar.style.width = `${pct}%`;
+            progBar.style.backgroundColor = pct > 85 ? '#C0562B' : '#1E6B52';
+
+            // نص تحت الشريط
+            const subEl = document.getElementById('home-spent-subtitle');
+            if (totalExpense === 0) {
+                subEl.innerHTML = `<span class="text-[#1E6B52] dark:text-emerald-400 font-bold">لسه ما صرفتش حاجة</span> من ${formatMoney(effectiveBudget)}`;
+            } else {
+                subEl.innerHTML = `صرفت <span class="text-[#C0562B] font-bold">${formatMoney(totalExpense)}</span> من ${formatMoney(effectiveBudget)}`;
+            }
+
+            // الكبسولات (الميزانية اليومية + الأيام المتبقية)
+            const daysLeft = 4;
+            const dailyAllowance = Math.round(remaining / daysLeft);
+            document.getElementById('home-daily-allowance').textContent = formatMoney(dailyAllowance);
+            document.getElementById('home-days-left').textContent = toArabicDigits(daysLeft);
+
+            // بطاقة الملخص (دخل / صرفت / معاك)
+            const incEl = document.getElementById('home-total-income');
+            const expEl = document.getElementById('home-total-expense');
+            incEl.textContent = totalIncome === 0 ? 'لسه' : `${formatMoney(totalIncome)} ${getCurrencyCode()}`;
+            incEl.className = `text-lg font-extrabold ${totalIncome > 0 ? 'text-[#1E6B52] dark:text-emerald-400' : 'text-gray-500 dark:text-gray-300'}`;
+
+            expEl.textContent = totalExpense === 0 ? 'لسه' : `${formatMoney(totalExpense)} ${getCurrencyCode()}`;
+            expEl.className = `text-lg font-extrabold ${totalExpense > 0 ? 'text-[#C0562B]' : 'text-gray-500 dark:text-gray-300'}`;
+
+            const cashSub = document.getElementById('home-cash-subtitle');
+            if (state.cashOnHand === null) {
+                cashSub.textContent = 'اكتب الفلوس اللي معاك دلوقتي';
+            } else {
+                cashSub.innerHTML = `<span class="font-extrabold text-[#1E6B52] dark:text-emerald-400">${formatMoney(state.cashOnHand)} ${getCurrencyCode()}</span> في جيبك دلوقتي`;
+            }
+
+            // أحدث 3 عمليات في الرئيسية
+            const recentSec = document.getElementById('home-recent-section');
+            const recentList = document.getElementById('home-recent-list');
+            if (monthTxs.length > 0) {
+                recentSec.classList.remove('hidden');
+                recentList.innerHTML = monthTxs.slice(0, 3).map(tx => renderTransactionCard(tx, false)).join('');
+            } else {
+                recentSec.classList.add('hidden');
+            }
+
+            // 2. شاشة التفاصيل والرسم البياني
+            document.getElementById('details-month-title').textContent = `${ARABIC_MONTHS[state.currentMonth]} ${toArabicDigits(state.currentYear)}`;
+            document.getElementById('donut-remaining-text').textContent = `${formatMoney(remaining)} ${getCurrencyCode()}`;
+            document.getElementById('donut-status-sub').textContent = totalExpense === 0 ? 'الميزانية كاملة' : `صرفت ${toArabicDigits(Math.round(pct))}%`;
+
+            renderDonutChart(monthTxs, effectiveBudget);
+
+            const filteredTxs = monthTxs.filter(t => detailsFilter === 'all' ? true : t.type === detailsFilter);
+            const emptyState = document.getElementById('details-empty-state');
+            const txSection = document.getElementById('details-transactions-section');
+
+            if (monthTxs.length === 0) {
+                emptyState.classList.remove('hidden');
+                txSection.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                txSection.classList.remove('hidden');
+                document.getElementById('tx-count-badge').textContent = `${toArabicDigits(filteredTxs.length)} عملية`;
+                document.getElementById('details-tx-list').innerHTML = filteredTxs.map(tx => renderTransactionCard(tx, true)).join('');
+            }
+
+            // سلة المحذوفات
+            document.getElementById('deleted-count-text').textContent = `(${toArabicDigits(state.deletedTransactions.length)})`;
+            renderDeletedList();
+
+            // 3. شاشة الإعدادات
+            document.getElementById('settings-user-name').textContent = state.userName;
+            document.getElementById('settings-avatar-letter').textContent = state.userName.charAt(0).toLowerCase();
+            document.getElementById('settings-budget-val').textContent = `${formatMoney(state.budget, false)} ${getCurrencyCode()}`;
+            document.getElementById('settings-cat-count').textContent = toArabicDigits(state.expenseCategories.length);
+            document.getElementById('settings-payday-val').textContent = toArabicDigits(state.payday);
+            document.getElementById('settings-currency-name').textContent = CURRENCIES[state.currencyIndex].name;
+            document.getElementById('settings-theme-label').textContent = `${state.darkMode ? 'داكن' : 'فاتح'} · عربي`;
+
+            const toggleBtn = document.getElementById('toggle-comments-btn');
+            toggleBtn.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${state.funnyComments ? 'bg-[#C0562B] justify-end' : 'bg-gray-300 dark:bg-white/20 justify-start'}`;
+
+            // 4. شاشة الفئات
+            renderCategoriesScreen();
+        }
+
+        function getCategoryById(id, type = 'expense') {
+            const list = type === 'income' ? state.incomeCategories : state.expenseCategories;
+            return list.find(c => c.id === id) || list[list.length - 1];
+        }
+
+        function renderTransactionCard(tx, allowDelete) {
+            const cat = getCategoryById(tx.categoryId, tx.type);
+            const isIncome = tx.type === 'income';
+            return `
+                <div class="bg-white dark:bg-[#1F1E1C] rounded-2xl p-3.5 shadow-sm border border-black/[0.03] dark:border-white/[0.05] flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${cat.bg}; color: ${cat.color}">
+                            <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold text-[#1A1918] dark:text-white">${tx.title || cat.name}</p>
+                            <p class="text-[11px] font-medium text-gray-400">${cat.name} · ${tx.time || 'النهارده'}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-sm font-black ${isIncome ? 'text-[#1E6B52] dark:text-emerald-400' : 'text-[#1A1918] dark:text-white'}">
+                            ${isIncome ? '+' : '-'}${formatMoney(tx.amount)} ${getCurrencyCode()}
+                        </span>
+                        ${allowDelete ? `
+                            <button onclick="deleteTransaction('${tx.id}')" title="مسح العملية" class="w-8 h-8 rounded-full hover:bg-red-50 dark:hover:bg-red-950/40 text-gray-400 hover:text-red-500 flex items-center justify-center transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // رسم الرسم البياني الدائري (Donut Chart)
+        function renderDonutChart(monthTxs, totalBudget) {
+            const segmentsGroup = document.getElementById('donut-segments');
+            const legendEl = document.getElementById('donut-legend');
+            segmentsGroup.innerHTML = '';
+            legendEl.innerHTML = '';
+
+            const expenses = monthTxs.filter(t => t.type === 'expense');
+            if (expenses.length === 0) return;
+
+            const byCat = {};
+            expenses.forEach(t => {
+                byCat[t.categoryId] = (byCat[t.categoryId] || 0) + t.amount;
+            });
+
+            const totalSpent = expenses.reduce((s, t) => s + t.amount, 0);
+            const denominator = Math.max(totalBudget, totalSpent);
+            const circumference = 2 * Math.PI * 80;
+            let currentOffset = 0;
+
+            Object.entries(byCat).forEach(([catId, amount]) => {
+                const cat = getCategoryById(catId, 'expense');
+                const fraction = amount / denominator;
+                const dashLength = fraction * circumference;
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', '100');
+                circle.setAttribute('cy', '100');
+                circle.setAttribute('r', '80');
+                circle.setAttribute('fill', 'transparent');
+                circle.setAttribute('stroke', cat.color);
+                circle.setAttribute('stroke-width', '14');
+                circle.setAttribute('stroke-linecap', 'round');
+                circle.setAttribute('stroke-dasharray', `${Math.max(4, dashLength - 3)} ${circumference}`);
+                circle.setAttribute('stroke-dashoffset', `${-currentOffset}`);
+                segmentsGroup.appendChild(circle);
+
+                currentOffset += dashLength;
+
+                legendEl.innerHTML += `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold" style="background-color: ${cat.bg}; color: ${cat.color}">
+                        <span class="w-2 h-2 rounded-full" style="background-color: ${cat.color}"></span>
+                        ${cat.name} (${formatMoney(amount)})
+                    </span>
+                `;
+            });
+        }
+
+        // ==================== المحلل اللغوي الذكي للهجة المصرية (Smart Egyptian NLP Parser) ====================
+        function normalizeArabicNumbers(text) {
+            const eastern = '٠١٢٣٤٥٦٧٨٩';
+            let res = text.replace(/[٠-٩]/g, d => eastern.indexOf(d));
+            res = res.replace(/[,،]/g, '');
+            res = res.replace(/\bألفين\b|\bالفين\b/g, '2000');
+            res = res.replace(/\bألف\b|\bالف\b/g, '1000');
+            res = res.replace(/\bميتين\b/g, '200');
+            res = res.replace(/\bمية\b|\bمائة\b/g, '100');
+            res = res.replace(/\bخمسين\b/g, '50');
+            res = res.replace(/\bعشرين\b/g, '20');
+            res = res.replace(/\bعشرة\b/g, '10');
+            res = res.replace(/\bنص\b/g, '0.5');
+            res = res.replace(/\bربع\b/g, '0.25');
+            return res;
+        }
+
+        function detectCategoryFromText(phrase, type) {
+            const p = phrase.toLowerCase();
+            if (type === 'income') {
+                if (/مرتب|راتب|قبض/.test(p)) return 'salary';
+                if (/شغل|فريلانس|مشروع|مكافأة|بونص/.test(p)) return 'work';
+                if (/هدية|عيدية/.test(p)) return 'gift';
+                if (/تحويل|انستاباي|إنستاباي|فودافون كاش/.test(p)) return 'inc_transfer';
+                return 'inc_other';
+            }
+
+            if (/أوبر|اوبر|كريم|مواصلات|مترو|ميكروباص|تاكسي|أتوبيس|اتوبيس|تذكرة|سفر/.test(p)) return 'transport';
+            if (/بنزين|تفويل|عربية|زيت/.test(p)) return 'fuel';
+            if (/قهوة|شاي|عصير|كافيه|ستاربكس|مشروب|نسكافيه|سحلب|بيبسي/.test(p)) return 'drinks';
+            if (/أكل|اكل|غدا|فطار|عشا|مطعم|شاورما|بيتزا|برجر|كشري|فول|طعمية|ساندوتش/.test(p)) return 'food';
+            if (/بقالة|سوبرماركت|خضار|فاكهة|عيش|لبن|جبنة|فراخ|لحمة|سوق/.test(p)) return 'groceries';
+            if (/فاتورة|فواتير|كهرباء|مياه|غاز|نت|انترنت|باقة|موبايل|ايجار|إيجار/.test(p)) return 'bills';
+            if (/دواء|علاج|دكتور|صيدلية|كشف|تحليل|مستشفى/.test(p)) return 'health';
+            if (/كورس|كتاب|كتب|مدرسة|جامعة|تعليم|درس/.test(p)) return 'education';
+            if (/سينما|خروجة|لعب|بلايستيشن|ترفيه|نادي|جيم/.test(p)) return 'entertainment';
+            if (/تحويل|حولت|بعت|انستاباي|إنستاباي/.test(p)) return 'transfer';
+            return 'other';
+        }
+
+        function parseEgyptianSpeech(rawText) {
+            const normalized = normalizeArabicNumbers(rawText.trim());
+            const parts = normalized.split(/\s+(?:و(?=\d|صرفت|دفعت|اشتريت|جبت|قبضت|جالي|استلمت|حطيت|طلبت)|،|,)\s*/);
+            
+            const results = [];
+            let lastType = 'expense';
+
+            parts.forEach(part => {
+                if (!part.trim()) return;
+
+                let type = lastType;
+                if (/قبضت|جالي|استلمت|دخل|مكافأة|رجعتلي|كسبت|مرتب/.test(part)) {
+                    type = 'income';
+                } else if (/صرفت|دفعت|اشتريت|جبت|حطيت|طلبت|حاسبت/.test(part)) {
+                    type = 'expense';
+                }
+                lastType = type;
+
+                const numMatch = part.match(/(\d+(?:\.\d+)?)/);
+                if (!numMatch) return;
+                const amount = parseFloat(numMatch[1]);
+                if (isNaN(amount) || amount <= 0) return;
+
+                let title = part
+                    .replace(numMatch[0], '')
+                    .replace(/\b(صرفت|دفعت|اشتريت|جبت|حطيت|طلبت|قبضت|جالي|استلمت|جنيه|جنيهات|مصري|في|على|من|بـ|ب)\b/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                const categoryId = detectCategoryFromText(part, type);
+                const cat = getCategoryById(categoryId, type);
+                if (!title) title = cat.name;
+
+                results.push({
+                    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    type,
+                    amount,
+                    title,
+                    categoryId
+                });
+            });
+
+            return results;
+        }
+
+        // ==================== التحكم في التسجيل الصوتي (Web Speech API) ====================
+        let recognition = null;
+        let isRecording = false;
+        let recordTimerInterval = null;
+        let recordSeconds = 0;
+        let finalTranscriptBuffer = '';
+        let parsedVoiceQueue = [];
+
+        function openVoiceModal() {
+            resetVoiceModalToIdle();
+            document.getElementById('voice-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeVoiceModal() {
+            stopVoiceRecording(true);
+            document.getElementById('voice-modal').classList.add('hidden');
+        }
+
+        function resetVoiceModalToIdle() {
+            stopVoiceRecording(true);
+            document.getElementById('voice-idle-view').classList.remove('hidden');
+            document.getElementById('voice-recording-view').classList.add('hidden');
+            document.getElementById('voice-confirm-view').classList.add('hidden');
+            document.getElementById('voice-footer-manual').classList.remove('hidden');
+        }
+
+        function startVoiceRecording() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const useNativeSpeech = !!(window.AndroidSpeech && typeof window.AndroidSpeech.start === 'function');
+            if (!SpeechRecognition && !useNativeSpeech) {
+                showToast('التسجيل الصوتي غير متاح', 'تأكد من استخدام نسخة أندرويد مع صلاحية الميكروفون أو جرب الأمثلة الجاهزة', '🎙️');
+                return;
+            }
+
+            isRecording = true;
+            finalTranscriptBuffer = '';
+            recordSeconds = 0;
+            document.getElementById('voice-timer').textContent = '٠٠:٠٠';
+            document.getElementById('voice-live-transcript').textContent = 'اتكلم دلوقتي، أنا سامعك...';
+
+            document.getElementById('voice-idle-view').classList.add('hidden');
+            document.getElementById('voice-confirm-view').classList.add('hidden');
+            document.getElementById('voice-recording-view').classList.remove('hidden');
+
+            recordTimerInterval = setInterval(() => {
+                recordSeconds++;
+                const mins = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+                const secs = String(recordSeconds % 60).padStart(2, '0');
+                document.getElementById('voice-timer').textContent = toArabicDigits(`${mins}:${secs}`);
+            }, 1000);
+
+            try {
+                if (useNativeSpeech) {
+                    window.onMasareefiNativeSpeech = (transcript, isFinal) => {
+                        if (!isRecording || !transcript) return;
+                        if (isFinal) finalTranscriptBuffer += ' ' + transcript;
+                        const display = (finalTranscriptBuffer + (isFinal ? '' : ' ' + transcript)).trim();
+                        if (display) document.getElementById('voice-live-transcript').textContent = `«${display}»`;
+                    };
+                    window.AndroidSpeech.start();
+                    return;
+                }
+                recognition = new SpeechRecognition();
+                recognition.lang = 'ar-EG';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+
+                recognition.onresult = (event) => {
+                    let interim = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscriptBuffer += ' ' + transcript;
+                        } else {
+                            interim += transcript;
+                        }
+                    }
+                    const display = (finalTranscriptBuffer + ' ' + interim).trim();
+                    if (display) {
+                        document.getElementById('voice-live-transcript').textContent = `«${display}»`;
+                    }
+                };
+
+                recognition.onerror = (e) => {
+                    if (e.error === 'not-allowed') {
+                        showToast('صلاحية الميكروفون مقفولة', 'اسمح للمتصفح بالوصول للميكروفون أو جرب الأمثلة الجاهزة', '⚠️');
+                        resetVoiceModalToIdle();
+                    }
+                };
+
+                recognition.onend = () => {
+                    if (isRecording) {
+                        try { recognition.start(); } catch (_) {}
+                    }
+                };
+
+                recognition.start();
+            } catch (err) {
+                console.warn(err);
+            }
+        }
+
+        function stopVoiceRecording(silentCancel = false) {
+            isRecording = false;
+            clearInterval(recordTimerInterval);
+            if (recognition) {
+                try { recognition.stop(); } catch (_) {}
+                recognition = null;
+            }
+            if (window.AndroidSpeech && typeof window.AndroidSpeech.stop === 'function') {
+                try { window.AndroidSpeech.stop(); } catch (_) {}
+            }
+
+            if (silentCancel) return;
+
+            const spokenText = finalTranscriptBuffer.trim();
+            if (!spokenText) {
+                showToast('ما سمعتش أرقام واضحة', 'حاول تقول المبلغ والحاجة زي: صرفت ٥٠ قهوة', '🤔');
+                resetVoiceModalToIdle();
+                return;
+            }
+
+            processSpokenText(spokenText);
+        }
+
+        function simulateVoicePhrase(phrase) {
+            document.getElementById('voice-idle-view').classList.add('hidden');
+            document.getElementById('voice-recording-view').classList.remove('hidden');
+            document.getElementById('voice-live-transcript').textContent = `«${phrase}»`;
+            
+            setTimeout(() => {
+                document.getElementById('voice-recording-view').classList.add('hidden');
+                processSpokenText(phrase);
+            }, 850);
+        }
+
+        function processSpokenText(text) {
+            const parsed = parseEgyptianSpeech(text);
+            if (parsed.length === 0) {
+                showToast('مش لاقي مبلغ في الجملة', `سمعت: "${text}" - قول الرقم بوضوح`, '💡');
+                resetVoiceModalToIdle();
+                return;
+            }
+
+            parsedVoiceQueue = parsed;
+            document.getElementById('voice-recording-view').classList.add('hidden');
+            document.getElementById('voice-footer-manual').classList.add('hidden');
+            document.getElementById('voice-confirm-view').classList.remove('hidden');
+            document.getElementById('voice-parsed-raw').textContent = `«${text}»`;
+
+            renderParsedVoiceItems();
+            lucide.createIcons();
+        }
+
+        function renderParsedVoiceItems() {
+            const container = document.getElementById('voice-parsed-items');
+            container.innerHTML = parsedVoiceQueue.map((item, idx) => {
+                const cat = getCategoryById(item.categoryId, item.type);
+                const isInc = item.type === 'income';
+                return `
+                    <div class="bg-white dark:bg-[#1F1E1C] rounded-2xl p-3.5 shadow-sm border border-black/[0.04] flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: ${cat.bg}; color: ${cat.color}">
+                                <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="text-right">
+                                <input type="text" value="${item.title}" onchange="parsedVoiceQueue[${idx}].title = this.value" class="font-extrabold text-sm bg-transparent border-b border-dashed border-gray-300 focus:outline-none w-32">
+                                <div class="flex items-center gap-1.5 mt-1">
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isInc ? 'bg-[#E6F2ED] text-[#1E6B52]' : 'bg-[#F7EAE4] text-[#C0562B]'}">
+                                        ${isInc ? 'دخل' : 'صرف'}
+                                    </span>
+                                    <span class="text-[11px] text-gray-400">${cat.name}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-base ${isInc ? 'text-[#1E6B52]' : 'text-[#1A1918] dark:text-white'}">
+                                ${formatMoney(item.amount, false)} ${getCurrencyCode()}
+                            </span>
+                            <button onclick="removeParsedVoiceItem(${idx})" class="text-gray-400 hover:text-red-500 p-1">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeParsedVoiceItem(idx) {
+            parsedVoiceQueue.splice(idx, 1);
+            if (parsedVoiceQueue.length === 0) {
+                resetVoiceModalToIdle();
+            } else {
+                renderParsedVoiceItems();
+                lucide.createIcons();
+            }
+        }
+
+        function saveParsedVoiceTransactions() {
+            const nowTime = getCurrentArabicTime();
+            parsedVoiceQueue.forEach(item => {
+                addTransaction({
+                    type: item.type,
+                    amount: item.amount,
+                    title: item.title,
+                    categoryId: item.categoryId,
+                    time: nowTime,
+                    affectCash: true,
+                    excludeBudget: false
+                });
+            });
+
+            const count = parsedVoiceQueue.length;
+            closeVoiceModal();
+            triggerSmartEgyptianComment(parsedVoiceQueue[parsedVoiceQueue.length - 1]);
+            if (count > 1) {
+                showToast('تم التسجيل بنجاح!', `سجّلنا ${toArabicDigits(count)} عمليات بصوتك في ثانية ⚡`, '🎙️');
+            }
+        }
+
+        // ==================== الإدخال اليدوي (Manual Entry) ====================
+        let manualState = {
+            type: 'expense',
+            amountStr: '',
+            categoryId: null
+        };
+
+        function openManualEntry(type = 'expense') {
+            manualState = { type, amountStr: '', categoryId: null };
+            document.getElementById('manual-title-input').value = '';
+            document.getElementById('manual-time-badge').textContent = getCurrentArabicTime();
+            document.getElementById('manual-cat-grid').classList.add('hidden');
+            setManualType(type);
+            updateManualDisplay();
+            document.getElementById('manual-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeManualEntry() {
+            document.getElementById('manual-modal').classList.add('hidden');
+        }
+
+        function setManualType(type) {
+            manualState.type = type;
+            manualState.categoryId = null;
+
+            const tabExp = document.getElementById('manual-tab-expense');
+            const tabInc = document.getElementById('manual-tab-income');
+
+            if (type === 'expense') {
+                tabExp.className = 'px-5 py-1.5 rounded-full text-xs font-extrabold bg-[#F7EAE4] text-[#C0562B] border border-[#C0562B]/30 transition';
+                tabInc.className = 'px-5 py-1.5 rounded-full text-xs font-extrabold text-gray-500 transition';
+            } else {
+                tabInc.className = 'px-5 py-1.5 rounded-full text-xs font-extrabold bg-[#E6F2ED] text-[#1E6B52] border border-[#1E6B52]/30 transition';
+                tabExp.className = 'px-5 py-1.5 rounded-full text-xs font-extrabold text-gray-500 transition';
+            }
+
+            updateSelectedCategoryUI();
+            renderManualCatGrid();
+            updateManualDisplay();
+        }
+
+        function pressKeypad(key) {
+            if (key === 'backspace') {
+                manualState.amountStr = manualState.amountStr.slice(0, -1);
+            } else {
+                if (manualState.amountStr.length >= 8) return;
+                if (manualState.amountStr === '' && (key === '0' || key === '00')) return;
+                manualState.amountStr += key;
+            }
+            updateManualDisplay();
+        }
+
+        function updateManualDisplay() {
+            const disp = document.getElementById('manual-amount-display');
+            const hint = document.getElementById('manual-amount-hint');
+            const btn = document.getElementById('manual-submit-btn');
+            const val = parseFloat(manualState.amountStr || '0');
+
+            disp.textContent = val === 0 ? '٠' : formatMoney(val, false);
+            hint.style.visibility = val === 0 ? 'visible' : 'hidden';
+
+            const label = manualState.type === 'expense' ? 'سجّل الصرف' : 'سجّل الدخل';
+            btn.textContent = label;
+
+            if (val > 0) {
+                btn.className = `w-full ${manualState.type === 'expense' ? 'bg-[#C0562B]' : 'bg-[#1E6B52]'} text-white font-extrabold text-base py-4 rounded-full shadow-lg active:scale-98 transition`;
+            } else {
+                btn.className = 'w-full bg-[#D6A591] dark:bg-white/10 text-white font-extrabold text-base py-4 rounded-full transition-colors';
+            }
+        }
+
+        function toggleManualCategoryPicker() {
+            const grid = document.getElementById('manual-cat-grid');
+            grid.classList.toggle('hidden');
+            renderManualCatGrid();
+            lucide.createIcons();
+        }
+
+        function renderManualCatGrid() {
+            const list = manualState.type === 'expense' ? state.expenseCategories : state.incomeCategories;
+            const grid = document.getElementById('manual-cat-grid');
+            grid.innerHTML = list.map(cat => `
+                <button onclick="selectManualCategory('${cat.id}')" class="p-2 rounded-xl bg-white dark:bg-[#1F1E1C] flex flex-col items-center gap-1 border ${manualState.categoryId === cat.id ? 'border-[#C0562B]' : 'border-transparent'}">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background-color: ${cat.bg}; color: ${cat.color}">
+                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-[11px] font-bold truncate w-full text-center">${cat.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectManualCategory(catId) {
+            manualState.categoryId = catId;
+            document.getElementById('manual-cat-grid').classList.add('hidden');
+            updateSelectedCategoryUI();
+            lucide.createIcons();
+        }
+
+        function updateSelectedCategoryUI() {
+            const box = document.getElementById('manual-selected-cat-box');
+            const nameEl = document.getElementById('manual-selected-cat-name');
+            if (!manualState.categoryId) {
+                box.style.backgroundColor = 'transparent';
+                box.className = 'w-10 h-10 rounded-xl border-2 border-dashed border-gray-300 dark:border-white/20 flex items-center justify-center text-gray-400';
+                box.innerHTML = '';
+                nameEl.textContent = 'اختار الفئة';
+                nameEl.className = 'text-sm font-extrabold text-[#C0562B]';
+            } else {
+                const cat = getCategoryById(manualState.categoryId, manualState.type);
+                box.className = 'w-10 h-10 rounded-xl flex items-center justify-center';
+                box.style.backgroundColor = cat.bg;
+                box.style.color = cat.color;
+                box.innerHTML = `<i data-lucide="${cat.icon}" class="w-5 h-5"></i>`;
+                nameEl.textContent = cat.name;
+                nameEl.className = 'text-sm font-extrabold text-[#1A1918] dark:text-white';
+            }
+        }
+
+        function submitManualTransaction() {
+            const amount = parseFloat(manualState.amountStr || '0');
+            if (amount <= 0) {
+                showToast('اكتب المبلغ الأول', 'استخدم لوحة الأرقام عشان تكتب المبلغ', '🔢');
+                return;
+            }
+
+            const defaultCat = manualState.type === 'expense' ? 'other' : 'inc_other';
+            const categoryId = manualState.categoryId || defaultCat;
+            const cat = getCategoryById(categoryId, manualState.type);
+            const title = document.getElementById('manual-title-input').value.trim() || cat.name;
+            const affectCash = document.getElementById('opt-affect-cash').checked;
+            const excludeBudget = document.getElementById('opt-exclude-budget').checked;
+
+            const tx = addTransaction({
+                type: manualState.type,
+                amount,
+                title,
+                categoryId,
+                time: document.getElementById('manual-time-badge').textContent,
+                affectCash,
+                excludeBudget
+            });
+
+            closeManualEntry();
+            triggerSmartEgyptianComment(tx);
+        }
+
+        // ==================== العمليات الأساسية (CRUD) والتعليقات المصرية ====================
+        function addTransaction(data) {
+            const tx = {
+                id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                month: state.currentMonth,
+                year: state.currentYear,
+                ...data
+            };
+            state.transactions.unshift(tx);
+
+            if (tx.affectCash && state.cashOnHand !== null) {
+                if (tx.type === 'expense') state.cashOnHand = Math.max(0, state.cashOnHand - tx.amount);
+                else state.cashOnHand += tx.amount;
+            }
+
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            return tx;
+        }
+
+        function deleteTransaction(id) {
+            const idx = state.transactions.findIndex(t => t.id === id);
+            if (idx === -1) return;
+            const [removed] = state.transactions.splice(idx, 1);
+            state.deletedTransactions.unshift(removed);
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            showToast('اتمسحت العملية', 'تقدر ترجعها في أي وقت من «اللي مسحته»', '🗑️');
+        }
+
+        function restoreTransaction(id) {
+            const idx = state.deletedTransactions.findIndex(t => t.id === id);
+            if (idx === -1) return;
+            const [restored] = state.deletedTransactions.splice(idx, 1);
+            state.transactions.unshift(restored);
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            showToast('رجعناها تاني!', 'العملية رجعت لحساباتك', '↩️');
+        }
+
+        function triggerSmartEgyptianComment(tx) {
+            if (!state.funnyComments) return;
+            if (tx.type === 'income') {
+                showToast('ألف مبروك! 💸', 'ربنا يزيد ويبارك.. الميزانية انتعشت!', '🎉');
+                return;
+            }
+
+            const commentsByCat = {
+                drinks: ['قهوة تاني؟ الكافيين هيطير الميزانية يا بطل ☕', 'بالهنا والشفا، بس خلي بالك من مصاريف الكافيهات!'],
+                food: ['ألف هنا! الأكل الحلو بيعدل المزاج بس بيخسس المحفظة 🍔', 'صحتين وعافية، سجلناها في الأكل'],
+                transport: ['مشوار سعيد! أوبر واخد نص المرتب باين 🚕', 'تم التسجيل في المواصلات'],
+                fuel: ['فوّلت العربية؟ ربنا يعينك على البنزين ⛽', 'تم تسجيل البنزين'],
+                other: ['تمام، سجّلناها.. خلي بالك من المصاريف الجانبية 👀']
+            };
+
+            const pool = commentsByCat[tx.categoryId] || [
+                'تم التسجيل! إنت ماشي تمام، خليك مسيطر على الميزانية 💪',
+                'عاش إنك بتسجّل أول بأول، ده سر التحكم في الفلوس ✨'
+            ];
+            const randomMsg = pool[Math.floor(Math.random() * pool.length)];
+            showToast('تعليق سريع', randomMsg, '🔥');
+        }
+
+        let toastTimeout = null;
+        function showToast(title, msg, icon = '✨') {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+
+            banner.classList.remove('opacity-0', '-translate-y-4');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('opacity-0', '-translate-y-4');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        // ==================== شاشة الفئات (Categories Management) ====================
+        let currentCatTab = 'expense';
+
+        function switchCatTab(tab) {
+            currentCatTab = tab;
+            const expBtn = document.getElementById('cat-tab-expense');
+            const incBtn = document.getElementById('cat-tab-income');
+            const helper = document.getElementById('cat-helper-text');
+            const suggestBox = document.getElementById('suggested-categories-box');
+
+            if (tab === 'expense') {
+                expBtn.className = 'px-6 py-2 rounded-full text-xs font-extrabold bg-[#F7EAE4] text-[#C0562B] border border-[#C0562B]/30 transition';
+                incBtn.className = 'px-6 py-2 rounded-full text-xs font-extrabold text-gray-500 transition';
+                helper.textContent = 'دوس على أي فئة عشان تغيّر شكلها ولونها، أو تحطلها حدّ في الشهر.';
+                suggestBox.classList.remove('hidden');
+            } else {
+                incBtn.className = 'px-6 py-2 rounded-full text-xs font-extrabold bg-[#F7EAE4] text-[#C0562B] border border-[#C0562B]/30 transition';
+                expBtn.className = 'px-6 py-2 rounded-full text-xs font-extrabold text-gray-500 transition';
+                helper.textContent = 'دي مصادر الدخل الجاهزة – تقدر تغيّر اسمها وشكلها بس.';
+                suggestBox.classList.add('hidden');
+            }
+            renderCategoriesScreen();
+            lucide.createIcons();
+        }
+
+        function renderCategoriesScreen() {
+            const list = currentCatTab === 'expense' ? state.expenseCategories : state.incomeCategories;
+            const container = document.getElementById('categories-list-card');
+            container.innerHTML = list.map(cat => `
+                <button onclick="openEditCategoryModal('${cat.id}', '${currentCatTab}')" class="w-full p-4 flex items-center justify-between hover:bg-gray-50/70 dark:hover:bg-white/5 transition">
+                    <div class="flex items-center gap-3 text-right">
+                        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${cat.bg}; color: ${cat.color}">
+                            <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-extrabold">${cat.name}</p>
+                            ${currentCatTab === 'expense' ? `
+                                <p class="text-[11px] text-gray-400">${cat.limit > 0 ? `حد شهري: ${formatMoney(cat.limit, false)} ${getCurrencyCode()}` : (cat.id === 'other' ? 'أي حاجة من غير فئة' : 'من غير حدّ')}</p>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-gray-400"></i>
+                </button>
+            `).join('');
+        }
+
+        function addSuggestedCategories() {
+            const toAdd = [
+                { id: 'shopping_' + Date.now(), name: 'مشتريات', icon: 'shopping-bag', bg: '#F7EAE4', color: '#C0562B', limit: 0 },
+                { id: 'clothes_' + Date.now(), name: 'ملابس', icon: 'shirt', bg: '#E8EEF5', color: '#4A6B8C', limit: 0 }
+            ];
+            state.expenseCategories.splice(state.expenseCategories.length - 1, 0, ...toAdd);
+            document.getElementById('suggested-categories-box').classList.add('hidden');
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            showToast('تمت الإضافة!', 'ضيفنا «مشتريات» و«ملابس» لقائمة الفئات', '🛍️');
+        }
+
+        // ==================== النوافذ التفاعلية الفرعية (Modals) ====================
+        function openGenericModal(html) {
+            const backdrop = document.getElementById('generic-modal-backdrop');
+            document.getElementById('generic-modal-content').innerHTML = html;
+            backdrop.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeGenericModal() {
+            document.getElementById('generic-modal-backdrop').classList.add('hidden');
+        }
+
+        function openCashWalletModal() {
+            openGenericModal(`
+                <div class="text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-[#E6F2ED] text-[#1E6B52] flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="wallet" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-black mb-1">معاك كام دلوقتي؟</h3>
+                    <p class="text-xs text-gray-400 mb-4">اكتب إجمالي الفلوس الكاش أو في حسابك عشان تتابعها</p>
+                    <input id="input-cash-val" type="number" value="${state.cashOnHand ?? ''}" placeholder="مثلاً 5000" class="w-full text-center text-2xl font-black bg-[#F7F5F2] dark:bg-white/10 rounded-2xl py-3.5 mb-4 focus:outline-none">
+                    <div class="flex gap-2">
+                        <button onclick="saveCashWallet()" class="flex-1 bg-[#1E6B52] text-white font-extrabold py-3.5 rounded-full">حفظ</button>
+                        <button onclick="closeGenericModal()" class="px-5 py-3.5 rounded-full bg-gray-100 dark:bg-white/10 text-xs font-bold">إلغاء</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveCashWallet() {
+            const val = parseFloat(document.getElementById('input-cash-val').value);
+            state.cashOnHand = isNaN(val) ? null : val;
+            saveState();
+            renderAll();
+            closeGenericModal();
+            showToast('تم التحديث', 'حدّثنا رصيد «معاك» بنجاح', '💵');
+        }
+
+        function openBudgetModal() {
+            openGenericModal(`
+                <div class="text-center">
+                    <h3 class="text-lg font-black mb-1">ميزانيتك الشهرية</h3>
+                    <p class="text-xs text-gray-400 mb-4">حدد المبلغ اللي ناوي تصرفه في الشهر</p>
+                    <input id="input-budget-val" type="number" value="${state.budget}" class="w-full text-center text-2xl font-black bg-[#F7F5F2] dark:bg-white/10 rounded-2xl py-3.5 mb-4 focus:outline-none">
+                    <div class="flex gap-2">
+                        <button onclick="saveBudgetVal()" class="flex-1 bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">حفظ الميزانية</button>
+                        <button onclick="closeGenericModal()" class="px-5 py-3.5 rounded-full bg-gray-100 dark:bg-white/10 text-xs font-bold">إلغاء</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveBudgetVal() {
+            const val = parseFloat(document.getElementById('input-budget-val').value);
+            if (!isNaN(val) && val > 0) {
+                state.budget = val;
+                saveState();
+                renderAll();
+                showToast('تم تعديل الميزانية', `ميزانيتك الجديدة ${formatMoney(val, false)} ${getCurrencyCode()}`, '🎯');
+            }
+            closeGenericModal();
+        }
+
+        function openPaydayModal() {
+            openGenericModal(`
+                <div class="text-center">
+                    <h3 class="text-lg font-black mb-1">امتى بتقبض؟</h3>
+                    <p class="text-xs text-gray-400 mb-4">اختار يوم القبض في الشهر (من ١ لـ ٣١)</p>
+                    <input id="input-payday-val" type="number" min="1" max="31" value="${state.payday}" class="w-full text-center text-2xl font-black bg-[#F7F5F2] dark:bg-white/10 rounded-2xl py-3.5 mb-4 focus:outline-none">
+                    <div class="flex gap-2">
+                        <button onclick="savePaydayVal()" class="flex-1 bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">حفظ</button>
+                        <button onclick="closeGenericModal()" class="px-5 py-3.5 rounded-full bg-gray-100 dark:bg-white/10 text-xs font-bold">إلغاء</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function savePaydayVal() {
+            const d = parseInt(document.getElementById('input-payday-val').value, 10);
+            if (d >= 1 && d <= 31) {
+                state.payday = d;
+                saveState();
+                renderAll();
+            }
+            closeGenericModal();
+        }
+
+        function openEditCategoryModal(catId, type) {
+            const cat = getCategoryById(catId, type);
+            openGenericModal(`
+                <div class="text-right">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-black">تعديل فئة «${cat.name}»</h3>
+                        <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">اسم الفئة</label>
+                    <input id="edit-cat-name" type="text" value="${cat.name}" class="w-full bg-[#F7F5F2] dark:bg-white/10 rounded-2xl p-3 text-sm font-bold mb-3 focus:outline-none">
+                    ${type === 'expense' ? `
+                        <label class="block text-xs font-bold text-gray-500 mb-1">الحد الشهري للفئة (٠ = من غير حد)</label>
+                        <input id="edit-cat-limit" type="number" value="${cat.limit || 0}" class="w-full bg-[#F7F5F2] dark:bg-white/10 rounded-2xl p-3 text-sm font-bold mb-4 focus:outline-none">
+                    ` : ''}
+                    <button onclick="saveCategoryEdit('${catId}', '${type}')" class="w-full bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">حفظ التعديلات</button>
+                </div>
+            `);
+        }
+
+        function saveCategoryEdit(catId, type) {
+            const cat = getCategoryById(catId, type);
+            const newName = document.getElementById('edit-cat-name').value.trim();
+            if (newName) cat.name = newName;
+            if (type === 'expense') {
+                cat.limit = parseFloat(document.getElementById('edit-cat-limit').value) || 0;
+            }
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            closeGenericModal();
+        }
+
+        function openNewCategoryModal() {
+            openGenericModal(`
+                <div class="text-right">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-black">فئة جديدة</h3>
+                        <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">اسم الفئة</label>
+                    <input id="new-cat-name" type="text" placeholder="مثلاً: جيم، هدايا، صيانة" class="w-full bg-[#F7F5F2] dark:bg-white/10 rounded-2xl p-3 text-sm font-bold mb-4 focus:outline-none">
+                    <button onclick="createNewCategory()" class="w-full bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">إضافة الفئة</button>
+                </div>
+            `);
+        }
+
+        function createNewCategory() {
+            const name = document.getElementById('new-cat-name').value.trim();
+            if (!name) return;
+            const list = currentCatTab === 'expense' ? state.expenseCategories : state.incomeCategories;
+            list.splice(list.length - 1, 0, {
+                id: 'custom_' + Date.now(),
+                name,
+                icon: 'tag',
+                bg: '#F7EAE4',
+                color: '#C0562B',
+                limit: 0
+            });
+            saveState();
+            renderAll();
+            lucide.createIcons();
+            closeGenericModal();
+            showToast('تمت الإضافة', `ضيفنا فئة «${name}»`, '🏷️');
+        }
+
+        function openSubModal(type) {
+            if (type === 'analysis') {
+                const monthTxs = state.transactions.filter(tx => tx.month === state.currentMonth && tx.year === state.currentYear && tx.type === 'expense');
+                const total = monthTxs.reduce((s, t) => s + t.amount, 0);
+                const topCatId = monthTxs.length ? Object.entries(monthTxs.reduce((acc, t) => {
+                    acc[t.categoryId] = (acc[t.categoryId] || 0) + t.amount;
+                    return acc;
+                }, {})).sort((a, b) => b[1] - a[1])[0] : null;
+                const topCat = topCatId ? getCategoryById(topCatId[0]) : null;
+
+                openGenericModal(`
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-black">تحليل سريع لصرفك 📊</h3>
+                            <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="bg-[#F7F5F2] dark:bg-white/5 rounded-2xl p-4 space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">إجمالي مصاريف الشهر:</span>
+                                <span class="font-black text-[#C0562B]">${formatMoney(total)} ${getCurrencyCode()}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">عدد العمليات:</span>
+                                <span class="font-black">${toArabicDigits(monthTxs.length)} عملية</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-500">أكتر فئة صرفت فيها:</span>
+                                <span class="font-black">${topCat ? `${topCat.name} (${formatMoney(topCatId[1])})` : 'لسه مفيش'}</span>
+                            </div>
+                        </div>
+                        <button onclick="closeGenericModal(); navigateTo('details')" class="w-full mt-4 bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">شوف الرسم البياني</button>
+                    </div>
+                `);
+            } else if (type === 'recurring') {
+                openGenericModal(`
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-black">مصاريف بتتكرر كل شهر 🔄</h3>
+                            <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="space-y-2.5 mb-4">
+                            ${state.recurringItems.map(r => `
+                                <div class="bg-[#F7F5F2] dark:bg-white/5 p-3.5 rounded-2xl flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-extrabold">${r.title}</p>
+                                        <p class="text-[11px] text-gray-400">يوم ${toArabicDigits(r.day)} في الشهر</p>
+                                    </div>
+                                    <button onclick="applyRecurringItem('${r.id}')" class="bg-[#C0562B] text-white text-xs font-bold px-3.5 py-2 rounded-full">
+                                        سجّل (${formatMoney(r.amount, false)})
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `);
+            } else if (type === 'goals') {
+                openGenericModal(`
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-black">أهداف التحويش 🎯</h3>
+                            <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="space-y-3">
+                            ${state.goals.map(g => {
+                                const p = Math.min(100, Math.round((g.saved / g.target) * 100));
+                                return `
+                                    <div class="bg-[#F7F5F2] dark:bg-white/5 p-4 rounded-2xl">
+                                        <div class="flex justify-between text-sm font-extrabold mb-1.5">
+                                            <span>${g.title}</span>
+                                            <span class="text-[#1E6B52]">${toArabicDigits(p)}%</span>
+                                        </div>
+                                        <div class="w-full h-2 bg-gray-200 dark:bg-white/10 rounded-full overflow-hidden mb-2">
+                                            <div class="h-full bg-[#1E6B52] rounded-full" style="width: ${p}%"></div>
+                                        </div>
+                                        <div class="flex items-center justify-between text-xs text-gray-500">
+                                            <span>حوشّت ${formatMoney(g.saved, false)} من ${formatMoney(g.target, false)}</span>
+                                            <button onclick="boostGoal('${g.id}')" class="text-[#C0562B] font-extrabold">+ زود ٥٠٠</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            } else if (type === 'sms-parser') {
+                openGenericModal(`
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-black">قارئ رسائل البنوك وإنستاباي 📲</h3>
+                            <button onclick="closeGenericModal()" class="p-1.5 rounded-full bg-gray-100 dark:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+                        </div>
+                        <p class="text-xs text-gray-500 mb-3">الصق رسالة الخصم من البنك أو إنستاباي وهنسجّلها فوراً:</p>
+                        <textarea id="bank-sms-input" rows="3" placeholder="مثال: تم خصم مبلغ 320.00 ج.م من بطاقتك في كارفور..." class="w-full bg-[#F7F5F2] dark:bg-white/10 rounded-2xl p-3 text-xs font-bold mb-3 focus:outline-none"></textarea>
+                        <button onclick="parseBankSms()" class="w-full bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">تحليل وتسجيل الرسالة</button>
+                    </div>
+                `);
+            } else if (type === 'accounts') {
+                closeGenericModal();
+                showToast('حساب واحد نشط', 'أنت شغّال حالياً على «حسابي الشخصي»', '👤');
+            }
+        }
+
+        function applyRecurringItem(id) {
+            const item = state.recurringItems.find(r => r.id === id);
+            if (!item) return;
+            addTransaction({
+                type: 'expense',
+                amount: item.amount,
+                title: item.title,
+                categoryId: item.categoryId,
+                time: getCurrentArabicTime(),
+                affectCash: true,
+                excludeBudget: false
+            });
+            closeGenericModal();
+            showToast('تم التسجيل', `سجّلنا ${item.title} (${formatMoney(item.amount, false)} ${getCurrencyCode()})`, '🔄');
+        }
+
+        function boostGoal(id) {
+            const g = state.goals.find(x => x.id === id);
+            if (!g) return;
+            g.saved += 500;
+            saveState();
+            openSubModal('goals');
+            showToast('عاش يا بطل!', `زودت ٥٠٠ ${getCurrencyCode()} في هدف «${g.title}»`, '🎯');
+        }
+
+        function parseBankSms() {
+            const txt = document.getElementById('bank-sms-input').value.trim();
+            if (!txt) return;
+            const parsed = parseEgyptianSpeech(txt);
+            if (parsed.length > 0) {
+                addTransaction({
+                    type: parsed[0].type,
+                    amount: parsed[0].amount,
+                    title: parsed[0].title || 'عملية بنكية',
+                    categoryId: parsed[0].categoryId,
+                    time: getCurrentArabicTime(),
+                    affectCash: true,
+                    excludeBudget: false
+                });
+                closeGenericModal();
+                showToast('تم قراءة الرسالة!', `سجّلنا ${formatMoney(parsed[0].amount, false)} ${getCurrencyCode()}`, '🏦');
+            } else {
+                showToast('لم نجد مبلغاً', 'تأكد من وجود رقم المبلغ داخل نص الرسالة', '⚠️');
+            }
+        }
+
+        // ==================== أدوات مساعدة إضافية ====================
+        function getCurrentArabicTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const period = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12 || 12;
+            return toArabicDigits(`${hours}:${mins} ${period}`);
+        }
+
+        function togglePrivacyMode() {
+            state.privacyMode = !state.privacyMode;
+            const icon = document.getElementById('privacy-icon');
+            icon.setAttribute('data-lucide', state.privacyMode ? 'eye-off' : 'eye');
+            saveState();
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function toggleAccountMenu() {
+            document.getElementById('account-dropdown').classList.toggle('hidden');
+        }
+
+        function selectAccount(name) {
+            document.getElementById('current-account-label').textContent = name;
+            document.getElementById('account-dropdown').classList.add('hidden');
+        }
+
+        function changeMonth(delta) {
+            state.currentMonth += delta;
+            if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+            if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+            saveState();
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function cycleDetailsFilter() {
+            const order = ['all', 'expense', 'income'];
+            const labels = { all: 'كل العمليات', expense: 'المصاريف بس', income: 'الدخل بس' };
+            detailsFilter = order[(order.indexOf(detailsFilter) + 1) % order.length];
+            document.getElementById('details-filter-label').textContent = labels[detailsFilter];
+            renderAll();
+            lucide.createIcons();
+        }
+
+        function toggleDeletedDrawer() {
+            const box = document.getElementById('deleted-list-container');
+            const chev = document.getElementById('deleted-chevron');
+            box.classList.toggle('hidden');
+            chev.classList.toggle('rotate-180');
+        }
+
+        function renderDeletedList() {
+            const box = document.getElementById('deleted-list-container');
+            if (state.deletedTransactions.length === 0) {
+                box.innerHTML = `<p class="text-center text-xs text-gray-400 py-3">مفيش حاجة ممسوحة</p>`;
+                return;
+            }
+            box.innerHTML = state.deletedTransactions.map(tx => `
+                <div class="bg-white/80 dark:bg-[#1F1E1C]/80 rounded-2xl p-3 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="font-bold">${tx.title}</span>
+                        <span class="text-gray-400 mr-2">(${formatMoney(tx.amount, false)} ${getCurrencyCode()})</span>
+                    </div>
+                    <button onclick="restoreTransaction('${tx.id}')" class="text-[#1E6B52] font-extrabold px-3 py-1 rounded-full bg-[#E6F2ED]">استرجاع</button>
+                </div>
+            `).join('');
+        }
+
+        function toggleFunnyComments() {
+            state.funnyComments = !state.funnyComments;
+            saveState();
+            renderAll();
+        }
+
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            saveState();
+            renderAll();
+        }
+
+        function cycleCurrency() {
+            state.currencyIndex = (state.currencyIndex + 1) % CURRENCIES.length;
+            saveState();
+            renderAll();
+        }
+
+        function editProfileName() {
+            openGenericModal(`
+                <div class="text-center">
+                    <h3 class="text-lg font-black mb-3">تعديل الاسم</h3>
+                    <input id="input-profile-name" type="text" value="${state.userName}" class="w-full text-center text-lg font-bold bg-[#F7F5F2] dark:bg-white/10 rounded-2xl py-3 mb-4 focus:outline-none">
+                    <button onclick="saveProfileName()" class="w-full bg-[#C0562B] text-white font-extrabold py-3.5 rounded-full">حفظ</button>
+                </div>
+            `);
+        }
+
+        function saveProfileName() {
+            const val = document.getElementById('input-profile-name').value.trim();
+            if (val) {
+                state.userName = val;
+                saveState();
+                renderAll();
+            }
+            closeGenericModal();
+        }
+
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('account-dropdown');
+            if (dd && !dd.contains(e.target) && !e.target.closest('button[onclick="toggleAccountMenu()"]')) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        window.onload = function() {
+            loadState();
+            renderAll();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
